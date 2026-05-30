@@ -1,0 +1,42 @@
+:root {
+  font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* ── Global design tokens ─────────────────────────────────────────────── */
+  --brand-purple:    #6C3FF5;
+  --brand-purple-dk: #5530CC;
+  --brand-orange:    #FF6B2B;
+  --brand-cyan:      #00C4A6;
+  --brand-coral:     #FF4D6D;
+
+  /* Unified page background – lavender → mint → peach */
+  --bg-page: linear-gradient(160deg, #F5F2FF 0%, #EAF9F6 55%, #FFF5ED 100%);
+
+  /* Paper-layer decoration colors (flat, no 3D) */
+  --paper-purple: #C4A6FA;
+  --paper-orange: #FFA270;
+  --paper-cyan:   #4DDFC8;
+
+  /* Text */
+  --ink:    #0F0F1A;
+  --muted:  #5B5E7A;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}

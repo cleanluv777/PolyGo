@@ -1,0 +1,412 @@
+.container {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 1024px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ─── 左侧面板 ───────────────────────────────────────────────────────────────── */
+
+.leftPanel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 48px;
+    background: linear-gradient(145deg, #1A0550 0%, #3D12B8 52%, #5E2DF5 100%);
+    overflow: hidden;
+}
+
+@media (max-width: 1024px) {
+    .leftPanel {
+        display: none;
+    }
+}
+
+.leftTop {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+}
+
+.brandMark {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    backdrop-filter: blur(8px);
+}
+
+.brandName {
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.charactersArea {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 500px;
+}
+
+.leftFooter {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.leftFooter a {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.45);
+    text-decoration: none;
+    transition: color 0.2s;
+    cursor: pointer;
+}
+
+.leftFooter a:hover {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.decorBlur1 {
+    position: absolute;
+    top: 15%;
+    right: 10%;
+    width: 300px;
+    height: 300px;
+    background: rgba(110, 60, 255, 0.35);
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.decorBlur2 {
+    position: absolute;
+    bottom: 10%;
+    left: 5%;
+    width: 400px;
+    height: 400px;
+    background: rgba(94, 45, 245, 0.28);
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.decorGrid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ─── 右侧面板 ───────────────────────────────────────────────────────────────── */
+
+.rightPanel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    background: var(--bg-page, linear-gradient(160deg, #F5F2FF 0%, #EAF9F6 55%, #FFF5ED 100%));
+    overflow: hidden;
+    z-index: 1;
+}
+
+.blob1, .blob2, .blob3 {
+    position: absolute;
+    border-radius: 60% 40% 55% 45% / 50% 52% 48% 50%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 1;
+}
+
+.blob1 {
+    top: -8%;
+    right: -6%;
+    width: 280px;
+    height: 260px;
+    background: #C4A6FA;
+    box-shadow: 0 12px 40px rgba(108, 63, 245, 0.18);
+    transform: rotate(-14deg);
+    animation: floatLight 14s ease-in-out infinite alternate;
+}
+
+.blob2 {
+    bottom: -8%;
+    left: -6%;
+    width: 220px;
+    height: 200px;
+    background: #4DDFC8;
+    box-shadow: 0 10px 32px rgba(0, 196, 166, 0.2);
+    transform: rotate(18deg);
+    animation: floatLight 18s ease-in-out infinite alternate-reverse;
+}
+
+.blob3 {
+    bottom: -6%;
+    right: -4%;
+    width: 110px;
+    height: 110px;
+    background: #FFA270;
+    box-shadow: 0 8px 24px rgba(255, 107, 43, 0.2);
+    border-radius: 50%;
+    animation: floatLight3 11s ease-in-out infinite alternate 1s;
+}
+
+@keyframes floatLight {
+    0% {
+        transform: translate(0, 0) rotate(-14deg) scale(1);
+    }
+    100% {
+        transform: translate(6px, 12px) rotate(-8deg) scale(1.04);
+    }
+}
+
+@keyframes floatLight3 {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+    100% {
+        transform: translate(-8px, -10px) scale(1.05);
+    }
+}
+
+.formWrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 400px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+.mobileLogo {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #6C3FF5;
+    margin-bottom: 48px;
+}
+
+@media (max-width: 1024px) {
+    .mobileLogo {
+        display: flex;
+    }
+}
+
+.mobileLogoIcon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(108, 63, 245, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.formHeader {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.formTitle {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #0f172a;
+    margin: 0 0 10px 0;
+    line-height: 1.2;
+}
+
+.formSubtitle {
+    font-size: 15px;
+    color: #4b5563;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.form :global(.ant-form-item) {
+    margin-bottom: 20px;
+}
+
+.form :global(.ant-input-affix-wrapper) {
+    height: 48px !important;
+    background: #fafafa !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 10px !important;
+    transition: border-color 0.2s, box-shadow 0.2s !important;
+}
+
+.form :global(.ant-input-affix-wrapper:hover) {
+    border-color: #8B66F7 !important;
+}
+
+.form :global(.ant-input-affix-wrapper:focus),
+.form :global(.ant-input-affix-wrapper-focused) {
+    border-color: #6C3FF5 !important;
+    box-shadow: 0 0 0 3px rgba(108, 63, 245, 0.1) !important;
+    background: #ffffff !important;
+}
+
+.form :global(.ant-input-affix-wrapper .ant-input) {
+    background: transparent !important;
+    font-size: 14px !important;
+    color: #111827 !important;
+}
+
+.form :global(.ant-input-affix-wrapper .ant-input::placeholder) {
+    color: #c0c4cc !important;
+}
+
+.form :global(.ant-form-item-explain-error) {
+    font-size: 13px !important;
+    margin-top: 4px !important;
+}
+
+.fieldLabel {
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 6px;
+    letter-spacing: 0.2px;
+}
+
+.prefixIcon {
+    color: #b0b7c3;
+    font-size: 15px;
+}
+
+.eyeToggle {
+    color: #6b7280;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    transition: color 0.2s;
+}
+
+.eyeToggle:hover {
+    color: #374151;
+}
+
+.errorBox {
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #dc2626;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.submitBtn {
+    height: 48px !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    border-radius: 10px !important;
+    background: #6C3FF5 !important;
+    border-color: #6C3FF5 !important;
+    letter-spacing: 1px;
+    transition: background 0.2s, opacity 0.2s !important;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(108, 63, 245, 0.28) !important;
+}
+
+.submitBtn:hover {
+    background: #5530CC !important;
+    border-color: #5530CC !important;
+    opacity: 1 !important;
+}
+
+.submitBtn:active {
+    opacity: 0.85 !important;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 0;
+    color: #d1d5db;
+    font-size: 13px;
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e5e7eb;
+}
+
+.divider span {
+    color: #9ca3af;
+    white-space: nowrap;
+}
+
+.googleBtn {
+    height: 48px !important;
+    font-size: 14px !important;
+    border-radius: 10px !important;
+    margin-top: 12px !important;
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    color: #374151 !important;
+    transition: background 0.2s, border-color 0.2s !important;
+    cursor: pointer;
+}
+
+.googleBtn:hover {
+    background: rgba(108, 63, 245, 0.06) !important;
+    border-color: rgba(108, 63, 245, 0.28) !important;
+    color: #6C3FF5 !important;
+}
+
+.signupRow {
+    text-align: center;
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 28px;
+}
+
+.signupLink {
+    color: #6C3FF5;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.signupLink:hover {
+    text-decoration: underline;
+    color: #5530CC;
+}

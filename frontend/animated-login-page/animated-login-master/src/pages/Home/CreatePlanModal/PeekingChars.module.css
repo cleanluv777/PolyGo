@@ -1,0 +1,97 @@
+.row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 6px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.char {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.purple  { transform: translateY(-75%) rotate(-6deg); }
+.orange  { transform: translateY(-65%); }
+.black   { transform: translateY(-30%); }
+.yellow  { transform: translateY(-80%) rotate(5deg); }
+.blue    { transform: translateY(-55%) rotate(3deg); }
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-8px); }
+}
+
+.bouncing {
+  animation: bounce 0.5s ease-in-out infinite;
+}
+.bouncing.purple { animation-delay: 0s; }
+.bouncing.orange { animation-delay: 0.1s; }
+.bouncing.black  { animation-delay: 0.2s; }
+.bouncing.yellow { animation-delay: 0.15s; }
+.bouncing.blue   { animation-delay: 0.05s; }
+
+.created.purple  { transform: translateY(-105%) rotate(-8deg); }
+.created.orange  { transform: translateY(-92%); }
+.created.black   { transform: translateY(-85%) rotate(4deg); }
+.created.yellow  { transform: translateY(-100%) rotate(6deg); }
+.created.blue    { transform: translateY(-80%) rotate(3deg); }
+
+.body {
+  border-radius: 4px 4px 0 0;
+  position: relative;
+}
+
+.eyes {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 7px;
+}
+
+.eyeball {
+  width: 10px;
+  height: 10px;
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pupil {
+  width: 5px;
+  height: 5px;
+  background: #1a1a2e;
+  border-radius: 50%;
+  transform: translate(1px, 1px);
+}
+
+.dotEye {
+  width: 4px;
+  height: 4px;
+  background: #2D2D2D;
+  border-radius: 50%;
+}
+
+.mouth {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 3px;
+  background: #2D2D2D;
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+}

@@ -1,0 +1,567 @@
+/* ── Extra decoration keyframes ─────────────────────────────────────────── */
+@keyframes homeBlobFloat1 {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(10deg); }
+}
+@keyframes homeBlobFloat2 {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  40% { transform: translateY(-15px) rotate(-8deg) scale(1.05); }
+}
+@keyframes homeBlobFloat3 {
+  0%, 100% { transform: translate(0, 0); }
+  33% { transform: translate(-12px, -16px); }
+  66% { transform: translate(8px, -6px); }
+}
+@keyframes homeRingFloat {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes homeSquareFloat {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  25% { transform: rotate(12deg) translateY(-12px); }
+  75% { transform: rotate(-8deg) translateY(8px); }
+}
+@keyframes homeTriFloat1 {
+  0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+  50% { transform: translateY(-14px) rotate(16deg); opacity: 1; }
+}
+@keyframes homeTriFloat2 {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(10px) rotate(-14deg); }
+}
+
+/* ── Glow orb animations ─────────────────────────────────────────────────── */
+@keyframes glow1Drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%       { transform: translate(40px, -60px) scale(1.1); }
+  66%       { transform: translate(-30px, 40px) scale(0.92); }
+}
+@keyframes glow2Drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  40%       { transform: translate(-50px, 30px) scale(1.08); }
+  70%       { transform: translate(35px, -40px) scale(0.95); }
+}
+@keyframes glow3Drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%       { transform: translate(25px, 50px) scale(1.12); }
+}
+@keyframes glow4Drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  45%       { transform: translate(-40px, -30px) scale(1.05); }
+}
+
+/* ── Page container ──────────────────────────────────────────────────────── */
+.page {
+  min-height: 100vh;
+  background: var(--bg-page, linear-gradient(160deg, #F5F2FF 0%, #EAF9F6 55%, #FFF5ED 100%));
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ── Ambient glow orbs ───────────────────────────────────────────────────── */
+.glow1, .glow2, .glow3, .glow4 {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+
+.glow1 {
+  width: 520px;
+  height: 520px;
+  top: -80px;
+  right: -60px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.18) 0%, transparent 70%);
+  filter: blur(60px);
+  animation: glow1Drift 14s ease-in-out infinite;
+}
+
+.glow2 {
+  width: 480px;
+  height: 480px;
+  top: 30%;
+  left: -80px;
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.13) 0%, transparent 70%);
+  filter: blur(70px);
+  animation: glow2Drift 18s ease-in-out infinite;
+}
+
+.glow3 {
+  width: 420px;
+  height: 420px;
+  bottom: 10%;
+  left: 30%;
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.12) 0%, transparent 70%);
+  filter: blur(65px);
+  animation: glow3Drift 22s ease-in-out infinite;
+}
+
+.glow4 {
+  width: 360px;
+  height: 360px;
+  top: 20%;
+  right: 20%;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.1) 0%, transparent 70%);
+  filter: blur(55px);
+  animation: glow4Drift 16s ease-in-out infinite;
+}
+
+/* ── Decorative background elements ─────────────────────────────────────── */
+.geoGrid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(108, 63, 245, 0.038) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(108, 63, 245, 0.038) 1px, transparent 1px),
+    linear-gradient(45deg, rgba(249, 115, 22, 0.02) 1px, transparent 1px),
+    linear-gradient(-45deg, rgba(249, 115, 22, 0.02) 1px, transparent 1px);
+  background-size: 64px 64px, 64px 64px, 128px 128px, 128px 128px;
+}
+
+.clayBubblePurple {
+  position: fixed;
+  width: 150px; height: 140px;
+  border-radius: 60% 40% 55% 45% / 50% 52% 48% 50%;
+  background: #C4A6FA;
+  box-shadow: 0 12px 36px rgba(108, 63, 245, 0.22), 0 2px 8px rgba(108, 63, 245, 0.1);
+  top: 7%; left: 4%;
+  z-index: 0; pointer-events: none;
+  transform: rotate(-8deg);
+  animation: homeBlobFloat1 9s ease-in-out infinite;
+}
+
+.clayBubbleOrange {
+  position: fixed;
+  width: 110px; height: 110px;
+  border-radius: 50% 56% 44% 52% / 54% 46% 56% 44%;
+  background: #FFA270;
+  box-shadow: 0 8px 28px rgba(255, 107, 43, 0.24), 0 2px 6px rgba(255, 107, 43, 0.1);
+  bottom: 14%; right: 6%;
+  z-index: 0; pointer-events: none;
+  transform: rotate(12deg);
+  animation: homeBlobFloat2 11s ease-in-out infinite;
+}
+
+.clayBubbleMint {
+  position: fixed;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: #4DDFC8;
+  box-shadow: 0 8px 22px rgba(0, 196, 166, 0.26), 0 2px 6px rgba(0, 196, 166, 0.1);
+  top: 56%; right: 16%;
+  z-index: 0; pointer-events: none;
+  animation: homeBlobFloat3 12s ease-in-out infinite;
+}
+
+.embossRingHome {
+  position: fixed;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: transparent;
+  border: 3px solid rgba(108, 63, 245, 0.28);
+  box-shadow: 0 4px 20px rgba(108, 63, 245, 0.1);
+  bottom: 8%; left: 10%;
+  z-index: 0; pointer-events: none;
+  animation: homeRingFloat 24s linear infinite;
+}
+
+.embossSquare {
+  position: fixed;
+  width: 130px; height: 130px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 2px solid rgba(108, 63, 245, 0.12);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+  top: 32%; right: 4%;
+  z-index: 0; pointer-events: none;
+  transform: rotate(6deg);
+  animation: homeSquareFloat 18s ease-in-out infinite;
+}
+
+.floatingTri1 {
+  position: fixed;
+  width: 0; height: 0;
+  border-left: 46px solid transparent;
+  border-right: 46px solid transparent;
+  border-bottom: 80px solid rgba(108, 63, 245, 0.22);
+  filter: drop-shadow(3px 6px 10px rgba(108, 63, 245, 0.2));
+  top: 18%; left: 22%;
+  z-index: 0; pointer-events: none;
+  animation: homeTriFloat1 11s ease-in-out infinite;
+}
+
+.floatingTri2 {
+  position: fixed;
+  width: 0; height: 0;
+  border-left: 32px solid transparent;
+  border-right: 32px solid transparent;
+  border-top: 55px solid rgba(255, 107, 43, 0.24);
+  filter: drop-shadow(2px 5px 8px rgba(255, 107, 43, 0.18));
+  bottom: 26%; right: 26%;
+  z-index: 0; pointer-events: none;
+  animation: homeTriFloat2 13s ease-in-out infinite;
+}
+
+/* ── Floating brand pill (top-left, light glass) ─────────────────────────── */
+.floatingBrand {
+  position: fixed;
+  top: 20px;
+  left: 24px;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 14px;
+  padding: 9px 16px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.07), 0 1px 0 rgba(255,255,255,0.9) inset;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.brandLogoWrap {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brandName {
+  color: #6C3FF5;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+/* ── Logout button (top-right, ghost) ────────────────────────────────────── */
+.logoutBtn {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 200;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  padding: 7px 14px;
+  font-size: 13px;
+  color: #475569;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.logoutBtn:hover {
+  background: rgba(255, 255, 255, 0.95);
+  color: #1e293b;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Main content area ───────────────────────────────────────────────────── */
+.main {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+  padding: 100px 32px 140px;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.greeting {
+  text-align: center;
+  margin-bottom: 44px;
+}
+
+.greetingTitle {
+  font-size: 30px;
+  font-weight: 900;
+  color: #0f172a;
+  margin: 0 0 10px;
+  letter-spacing: -0.5px;
+}
+
+.greetingSubtitle {
+  font-size: 18px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* ── Entry section ───────────────────────────────────────────────────────── */
+.entrySection {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+
+/* ── Character card ──────────────────────────────────────────────────────── */
+.charCard {
+  width: 270px;
+  background: var(--card-color, #3B4FE6);
+  border-radius: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  box-shadow:
+    0 8px 30px -6px rgba(0, 0, 0, 0.25),
+    0 2px 8px rgba(0, 0, 0, 0.12);
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.25s ease;
+  cursor: default;
+}
+
+.charCard:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow:
+    0 18px 45px -10px rgba(0, 0, 0, 0.3),
+    0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* ── Card face wrapper – moves as group toward cursor (face rotation effect) ─ */
+.cardFaceWrap {
+  will-change: transform;
+  flex-shrink: 0;
+}
+
+/* ── Card eye row – FIXED HEIGHT, blink is transform-only (no layout shift) ─ */
+.cardEyeRow {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding-top: 26px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.cardEyeball {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transform-origin: center center;
+  will-change: transform;
+  flex-shrink: 0;
+}
+
+.cardPupil {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #0F0A2A;
+  will-change: transform;
+  flex-shrink: 0;
+}
+
+/* ── Card content below the eyes ─────────────────────────────────────────── */
+.cardContent {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px 22px;
+}
+
+.cardIconWrap {
+  width: 110px;
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.cardTitle {
+  font-size: 22px;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.97);
+  margin: 0;
+  text-align: center;
+  letter-spacing: -0.2px;
+}
+
+.cardSubtitle {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+  margin: 0;
+  line-height: 1.55;
+}
+
+.cardBtn {
+  height: 48px !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  transition: all 0.2s !important;
+  margin-top: 4px;
+}
+.cardBtn:hover {
+  background: rgba(255, 255, 255, 0.28) !important;
+  border-color: rgba(255, 255, 255, 0.55) !important;
+}
+
+/* ── Integrated invite code + join pill ──────────────────────────────────── */
+.inviteGroup {
+  display: flex;
+  align-items: center;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.14);
+  padding: 5px;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.inviteGroup :global(.ant-form-item-explain-error) {
+  position: absolute;
+  font-size: 11px;
+  color: rgba(255, 220, 170, 0.95) !important;
+  white-space: nowrap;
+}
+
+.inviteGroupInput {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  letter-spacing: 2px !important;
+  text-align: center !important;
+  font-size: 14px !important;
+}
+
+.inviteGroupInput :global(input::placeholder) {
+  color: rgba(255, 255, 255, 0.45) !important;
+  letter-spacing: 0 !important;
+}
+
+.inviteGroupBtn {
+  flex-shrink: 0;
+  height: 40px !important;
+  padding: 0 20px !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.25) !important;
+  border: none !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  transition: background 0.2s !important;
+  white-space: nowrap;
+}
+
+.inviteGroupBtn:hover {
+  background: rgba(255, 255, 255, 0.38) !important;
+  color: #ffffff !important;
+}
+
+/* ── Plan list area ──────────────────────────────────────────────────────── */
+.planLists {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.listSection {
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-left: 3px solid var(--accent-color, #6C3FF5);
+  border-radius: 18px;
+  padding: 20px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.listTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #475569;
+  margin: 0 0 16px 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.listDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.emptyState {
+  font-size: 12px;
+  color: #94a3b8;
+  text-align: center;
+  padding: 28px 0;
+  line-height: 1.6;
+}
+
+.planCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  border-radius: 12px;
+  background: rgba(248, 250, 252, 0.8);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.planCard:hover {
+  background: rgba(239, 246, 255, 0.9);
+  border-color: rgba(147, 197, 253, 0.5);
+  transform: translateX(2px);
+}
+
+.planName {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.planMeta {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.planCards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── Loading panel ───────────────────────────────────────────────────────── */
+.loadingPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 60px 0;
+  color: #64748b;
+}

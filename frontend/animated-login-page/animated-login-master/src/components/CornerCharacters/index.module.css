@@ -1,0 +1,172 @@
+/* ── Animations ─────────────────────────────────────────────────────────────── */
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.025); }
+}
+
+/* Horizontal sweep – flies from left side to right side and back */
+@keyframes flyX {
+  0%, 100% { transform: translateX(0); }
+  50%       { transform: translateX(calc(100vw - 380px)); }
+}
+
+/* Vertical bob – gentle up/down float while flying */
+@keyframes flyY {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-22px); }
+}
+
+/* ── Wrapper ─────────────────────────────────────────────────────────────── */
+.outerWrapper {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* ── Big corner characters – partially off-screen for "peeking in" effect ─── */
+
+.cornerBigLeft {
+  bottom: -80px;
+  left: -35px;
+  animation: breathe 4s ease-in-out infinite;
+}
+
+.cornerBigRight {
+  bottom: -72px;
+  right: -55px;
+  animation: breathe 4.5s ease-in-out infinite;
+}
+
+/* ── Flying character (one, shuttles between corners) ────────────────────── */
+
+/* Outer div: moves horizontally across the screen */
+.flyOuter {
+  position: fixed;
+  bottom: 118px;
+  left: 155px;
+  z-index: 6;
+  pointer-events: none;
+  animation: flyX 10s ease-in-out infinite;
+}
+
+/* Inner div: adds independent vertical bob on top of horizontal movement */
+.flyInner {
+  animation: flyY 2.2s ease-in-out infinite;
+}
+
+/* ── Flying character body ───────────────────────────────────────────────── */
+.flyBody {
+  width: 50px;
+  height: 62px;
+  background: #E8D754;
+  border-radius: 25px 25px 10px 10px;
+  position: relative;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.2);
+}
+
+.flyFace {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 11px;
+}
+
+.flyEye {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #2D2D2D;
+}
+
+.flyMouth {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 4px;
+  background: #2D2D2D;
+  border-radius: 2px;
+}
+
+
+/* ── Flying hover ───────────────────────────────────────────────── */
+.flyOuter {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.flyInner {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.paperPlane {
+  /* Combined floating and subtle banking tilt */
+  animation: floatPlane 3s ease-in-out infinite;
+  filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.1));
+}
+
+.trails {
+  position: absolute;
+  left: 0px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.trailLine {
+  height: 1.5px;
+  background: linear-gradient(to left, rgba(253, 224, 71, 0.6), transparent);
+  border-radius: 1px;
+  opacity: 0;
+  animation: trailFlow 2s infinite ease-out;
+}
+
+.trailLine:nth-child(1) {
+  width: 40px;
+  animation-delay: 0s;
+}
+
+.trailLine:nth-child(2) {
+  width: 60px;
+  margin-left: -15px;
+  animation-delay: 0.7s;
+}
+
+.trailLine:nth-child(3) {
+  width: 30px;
+  animation-delay: 1.4s;
+}
+
+@keyframes trailFlow {
+  0% {
+    transform: translateX(10px) scaleX(0.1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateX(-60px) scaleX(1.8);
+    opacity: 0;
+  }
+}
+
+@keyframes floatPlane {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-8px) rotate(-2deg);
+  }
+  75% {
+    transform: translateY(5px) rotate(3deg);
+  }
+}

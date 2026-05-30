@@ -1,0 +1,381 @@
+/* ── 全屏遮罩 ── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 16px 16px;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Modal 本体 ── */
+.modal {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 20px;
+  overflow: visible;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+  animation: slideUp 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+/* ── Header – character face, matches CharacterCard aesthetic ── */
+.header {
+  background: #6C3FF5;
+  padding: 0 20px 16px;
+  border-radius: 20px 20px 0 0;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Subtle grid texture */
+.header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+/* Ambient glow */
+.header::after {
+  content: '';
+  position: absolute;
+  top: -20px;
+  right: 30px;
+  width: 100px;
+  height: 100px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  filter: blur(35px);
+  pointer-events: none;
+}
+
+/* ── Face: whole group shifts toward cursor ── */
+.headFaceWrap {
+  will-change: transform;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.headEyeRow {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding-top: 20px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.headEyeball {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transform-origin: center center;
+  will-change: transform;
+  flex-shrink: 0;
+}
+
+.headPupil {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #0F0A2A;
+  will-change: transform;
+  flex-shrink: 0;
+}
+
+/* ── Text below the eyes ── */
+.headTextBlock {
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  padding: 0 44px;
+}
+
+.headerTitle {
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  margin-bottom: 3px;
+}
+
+.headerSub {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+}
+
+/* ── Close – absolute top-right ── */
+.closeBtn {
+  position: absolute;
+  top: 13px;
+  right: 15px;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 9px;
+  border-radius: 8px;
+  line-height: 1;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.closeBtn:hover {
+  background: rgba(255, 255, 255, 0.28);
+  color: white;
+}
+
+/* ── 彩纸 confetti ── */
+.confetto {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  animation: confettiFall 2.2s ease-in infinite;
+  pointer-events: none;
+}
+
+@keyframes confettiFall {
+  0%   { transform: translateY(-8px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(90px) rotate(400deg); opacity: 0; }
+}
+
+/* ── 表单区域 ── */
+.body {
+  background: #fdf8ff;
+  padding: 20px 24px 24px;
+  border-radius: 0 0 20px 20px;
+}
+
+.fieldLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.miniChar {
+  display: inline-flex;
+  align-items: flex-end;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.miniBody {
+  border-radius: 3px 3px 0 0;
+  position: relative;
+}
+
+.miniEyes {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+}
+
+.miniEyeWhite {
+  width: 4px;
+  height: 4px;
+  background: radial-gradient(circle at 65% 58%, #1a1a2e 38%, white 38%);
+  border-radius: 50%;
+}
+
+.miniEyeDark {
+  width: 2px;
+  height: 2px;
+  background: #2D2D2D;
+  border-radius: 50%;
+}
+
+.errorBox {
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #dc2626;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+/* Ant Design input overrides */
+.body :global(.ant-input),
+.body :global(.ant-input-affix-wrapper),
+.body :global(.ant-picker) {
+  border-radius: 10px !important;
+  background: #fafafa !important;
+  border-color: #e5e7eb !important;
+  font-size: 14px !important;
+}
+
+.body :global(.ant-input:focus),
+.body :global(.ant-input-affix-wrapper-focused),
+.body :global(.ant-picker-focused) {
+  border-color: #6C3FF5 !important;
+  background: #fdf8ff !important;
+  box-shadow: 0 0 0 3px rgba(108, 63, 245, 0.08) !important;
+}
+
+.body :global(.ant-picker) {
+  width: 100% !important;
+}
+
+.submitBtn {
+  height: 44px !important;
+  border-radius: 10px !important;
+  background: #6C3FF5 !important;
+  border-color: #6C3FF5 !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.5px;
+}
+
+.submitBtn:hover {
+  background: #5A30D4 !important;
+  border-color: #5A30D4 !important;
+}
+
+/* ── 生成中面板 ── */
+.generatingPanel {
+  background: #fdf8ff;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.bouncingChars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 48px;
+}
+
+.bouncingChar {
+  border-radius: 4px 4px 0 0;
+  position: relative;
+}
+
+.generatingText {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.loadingDots {
+  display: flex;
+  gap: 4px;
+}
+
+.loadingDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: dotBounce 0.6s ease-in-out infinite;
+}
+
+@keyframes dotBounce {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-6px); }
+}
+
+/* ── 揭晓面板 ── */
+.createdPanel {
+  background: #fdf8ff;
+  padding: 24px;
+  border-radius: 0 0 20px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.codeLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.inviteCode {
+  font-size: 44px;
+  font-weight: 900;
+  color: #6C3FF5;
+  letter-spacing: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.codeHint {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: -4px;
+}
+
+.copyBtn {
+  height: 42px !important;
+  border-radius: 10px !important;
+  border-color: #e9d9ff !important;
+  color: #6C3FF5 !important;
+  background: #f3ebff !important;
+  font-weight: 600 !important;
+  width: 100%;
+}
+
+.copyBtn:hover {
+  background: #e9d9ff !important;
+  border-color: #d4baff !important;
+}
+
+.actionRow {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.actionBtn {
+  flex: 1;
+  height: 38px !important;
+  border-radius: 8px !important;
+  border-color: #e2e8f0 !important;
+  color: #64748b !important;
+  font-size: 13px !important;
+}
