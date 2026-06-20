@@ -1549,6 +1549,32 @@
   font-weight: 700;
 }
 
+.poiPreview,
+.categorySummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.poiPreview span,
+.categorySummary span {
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 900;
+  background: rgba(241, 245, 249, 0.92);
+}
+
+.categorySummary span {
+  color: #075985;
+  background: rgba(224, 242, 254, 0.88);
+}
+
 .regionFooter {
   display: grid;
   gap: 12px;
@@ -1760,6 +1786,111 @@
   font-weight: 900;
 }
 
+.customItineraryPanel {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.customItineraryHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.customItineraryHeader p {
+  margin: -8px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.customItinerarySummary {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(236, 253, 245, 0.82);
+  border: 1px solid rgba(4, 120, 87, 0.14);
+}
+
+.customItinerarySummary strong {
+  color: #065f46;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.customItinerarySummary span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.customStopList {
+  display: grid;
+  gap: 10px;
+}
+
+.customStopItem {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(248, 250, 252, 0.9);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.customStopItem > i {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #047857;
+  color: #ffffff;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.customStopItem > div {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.customStopItem strong {
+  min-width: 0;
+  overflow: hidden;
+  color: #0f172a;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.customStopItem span,
+.customStopItem small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.customStopActions {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px !important;
+}
+
+.customItineraryActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 .clarificationBox {
   display: grid;
   gap: 12px;
@@ -1841,6 +1972,31 @@
 .stopItem span {
   color: #64748b;
   font-size: 12px;
+}
+
+.stopItem small {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.stopLinkRow {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 6px !important;
+  margin-top: 4px;
+}
+
+.stopLinkRow a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: #047857;
+  font-size: 12px;
+  font-weight: 900;
+  text-decoration: none;
+  background: rgba(209, 250, 229, 0.82);
 }
 
 @media (max-width: 1040px) {

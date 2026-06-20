@@ -23,6 +23,7 @@ import {
 import type {
   AvailabilityResponse,
   ClarificationQuestionResponse,
+  CustomItineraryDraftResponse,
   LocationRecommendationBundleResponse,
   PlanResponse,
   RecommendedItineraryResponse,
@@ -35,6 +36,7 @@ import type {
 } from '../../services/api';
 import {
   AUTH_EXPIRED_MESSAGE,
+  addCustomItineraryStop,
   answerClarificationQuestion,
   askTravelAgent,
   clearStoredAccessToken,
@@ -43,9 +45,11 @@ import {
   createPlan,
   deleteAvailability,
   finalizeRecommendationItinerary,
+  finalizeCustomItinerary,
   generateClarificationQuestions,
   generateRecommendationItineraries,
   generateRecommendationRegions,
+  getCustomItinerary,
   getCurrentUser,
   getPlan,
   getStoredAccessToken,
@@ -54,6 +58,9 @@ import {
   joinPlanByCode,
   joinPlanByInviteUrl,
   listAvailabilities,
+  optimizeCustomItinerary,
+  removeCustomItineraryStop,
+  reorderCustomItinerary,
   selectRecommendationRegion,
   updatePlan,
   voteRecommendationRegion,
@@ -152,7 +159,16 @@ function formatScore(score: number) {
 function getRegionSourceLabel(source: RecommendedRegionResponse['source']) {
   if (source === 'weighted_center') return '成员折中';
   if (source === 'popular_seed') return '热门区域';
+  if (source === 'poi_cluster') return 'POI 聚合';
+  if (source === 'transit_grid') return '交通网格';
   return '混合推荐';
+}
+
+function formatMeters(value?: number | null) {
+  if (!value) {
+    return '0m';
+  }
+  return value >= 1000 ? `${(value / 1000).toFixed(1)}km` : `${value}m`;
 }
 
 function getRecommendationStatusLabel(status: LocationRecommendationBundleResponse['session']['status']) {
@@ -1065,6 +1081,9 @@ export function PlanDetail() {
   const [agentQuestion, setAgentQuestion] = useState('');
   const [agentResponse, setAgentResponse] = useState<TravelAgentResponse | null>(null);
   const [agentLoading, setAgentLoading] = useState(false);
+  const [customItinerary, setCustomItinerary] = useState<CustomItineraryDraftResponse | null>(null);
+  const [customItineraryLoading, setCustomItineraryLoading] = useState(false);
+  const [customItineraryActionId, setCustomItineraryActionId] = useState('');
   const watchedLocationName = Form.useWatch('locationName', availabilityForm);
   const watchedTransportation = Form.useWatch('transportation', availabilityForm);
   const selectedTransportation = typeof watchedTransportation === 'string'
@@ -1138,6 +1157,19 @@ export function PlanDetail() {
               }
             : {}),
         });
+
+        getCustomItinerary(targetPlanId)
+          .then((draft) => {
+            if (active) {
+              setCustomItinerary(draft);
+            }
+          })
+          .catch((err) => {
+            if (active && !handleAuthExpired(err, navigate)) {
+              setCustomItinerary(null);
+              message.warning(err instanceof Error ? err.message : '查询自定义行程草稿失败');
+            }
+          });
       } catch (err) {
         if (active) {
           if (handleAuthExpired(err, navigate)) {
@@ -1434,6 +1466,104 @@ export function PlanDetail() {
     }
   }
 
+  async function runCustomItineraryAction(
+    action: () => Promise<CustomItineraryDraftResponse>,
+    fallbackMessage: string,
+  ) {
+    if (!planId) {
+      return false;
+    }
+    setCustomItineraryLoading(true);
+    try {
+      const draft = await action();
+      setCustomItinerary(draft);
+      return true;
+    } catch (err) {
+      if (handleAuthExpired(err, navigate)) {
+        return false;
+      }
+      message.error(err instanceof Error ? err.message : fallbackMessage);
+      return false;
+    } finally {
+      setCustomItineraryLoading(false);
+      setCustomItineraryActionId('');
+    }
+  }
+
+  async function handleAddAgentRecommendationToDraft(item: TravelAgentResponse['recommendations'][number]) {
+    if (!planId) {
+      return;
+    }
+    setCustomItineraryActionId(item.poi.id);
+    const success = await runCustomItineraryAction(
+      () => addCustomItineraryStop(planId, item, agentQuestion.trim()),
+      '加入自定义行程失败',
+    );
+    if (success) {
+      message.success('已加入自定义行程');
+    }
+  }
+
+  async function handleRemoveCustomStop(stopId: string) {
+    if (!planId) {
+      return;
+    }
+    setCustomItineraryActionId(stopId);
+    const success = await runCustomItineraryAction(
+      () => removeCustomItineraryStop(planId, stopId),
+      '删除行程站点失败',
+    );
+    if (success) {
+      message.success('已删除站点');
+    }
+  }
+
+  async function handleMoveCustomStop(stopId: string, direction: -1 | 1) {
+    if (!planId || !customItinerary) {
+      return;
+    }
+    const index = customItinerary.stops.findIndex((stop) => stop.id === stopId);
+    const targetIndex = index + direction;
+    if (index < 0 || targetIndex < 0 || targetIndex >= customItinerary.stops.length) {
+      return;
+    }
+    const nextIds = customItinerary.stops.map((stop) => stop.id);
+    [nextIds[index], nextIds[targetIndex]] = [nextIds[targetIndex], nextIds[index]];
+    setCustomItineraryActionId(stopId);
+    await runCustomItineraryAction(
+      () => reorderCustomItinerary(planId, nextIds),
+      '调整行程顺序失败',
+    );
+  }
+
+  async function handleOptimizeCustomItinerary() {
+    if (!planId) {
+      return;
+    }
+    setCustomItineraryActionId('optimize');
+    const success = await runCustomItineraryAction(
+      () => optimizeCustomItinerary(planId),
+      '优化行程顺序失败',
+    );
+    if (success) {
+      message.success('已按距离优化顺序');
+    }
+  }
+
+  async function handleFinalizeCustomItinerary() {
+    if (!planId) {
+      return;
+    }
+    setCustomItineraryActionId('finalize');
+    const success = await runCustomItineraryAction(
+      () => finalizeCustomItinerary(planId),
+      '确认自定义行程失败',
+    );
+    if (success) {
+      message.success('自定义行程已确认');
+    }
+  }
+
   function updateAvailabilityLocation(longitude: number, latitude: number, locationName = '') {
     availabilityForm.setFieldsValue({ longitude, latitude, locationName });
   }
@@ -1594,7 +1724,27 @@ export function PlanDetail() {
           <ScoreBar label="公平" value={region.scores.fairness_score} />
           <ScoreBar label="交通" value={region.scores.transport_fit_score} />
           <ScoreBar label="天气" value={region.scores.weather_fit_score} />
+          <ScoreBar label="POI" value={region.scores.poi_density_score} />
         </div>
+
+        {region.representative_pois?.length ? (
+          <div className={styles.poiPreview}>
+            {region.representative_pois.slice(0, 4).map((poi) => (
+              <span key={poi.id}>
+                {poi.name}
+                {poi.distance_meters ? ` · ${formatMeters(poi.distance_meters)}` : ''}
+              </span>
+            ))}
+          </div>
+        ) : null}
+
+        {Object.keys(region.poi_category_summary || {}).length ? (
+          <div className={styles.categorySummary}>
+            {Object.entries(region.poi_category_summary).map(([category, count]) => (
+              <span key={category}>{category} {count}</span>
+            ))}
+          </div>
+        ) : null}
 
         <div className={styles.reasonList}>
           {region.reasons.map((reason) => <span key={reason}>{reason}</span>)}
@@ -1646,6 +1796,10 @@ export function PlanDetail() {
           <div>
             <strong>{itinerary.title}</strong>
             <span>{itinerary.summary}</span>
+            <span>
+              {itinerary.route_type} · 总时长 {itinerary.total_duration_minutes || 0} 分钟 · 移动约 {formatMeters(itinerary.estimated_walking_meters)}
+              {itinerary.preference_summary ? ` · 偏好：${itinerary.preference_summary}` : ''}
+            </span>
           </div>
           <em>{formatScore(itinerary.scores.total_score)}</em>
         </div>
@@ -1657,7 +1811,18 @@ export function PlanDetail() {
                 <strong>{stop.name}</strong>
                 <span>
                   {stop.category} · {stop.duration_minutes || 0} 分钟 · {stop.indoor ? '室内' : '室外'}
+                  {stop.distance_from_previous_meters ? ` · 上站后移动 ${formatMeters(stop.distance_from_previous_meters)}` : ''}
                 </span>
+                {stop.address ? <small>{stop.address}</small> : null}
+                {stop.external_links?.length ? (
+                  <div className={styles.stopLinkRow}>
+                    {stop.external_links.map((link) => (
+                      <a key={`${stop.id}-${link.label}`} href={link.url} target="_blank" rel="noreferrer">
+                        {link.label}
+                      </a>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             </div>
           ))}
@@ -1811,6 +1976,15 @@ export function PlanDetail() {
                           {link.label}
                         </a>
                       ))}
+                      <Button
+                        size="small"
+                        type="primary"
+                        loading={customItineraryActionId === item.poi.id}
+                        disabled={customItinerary?.status === 'finalized'}
+                        onClick={() => handleAddAgentRecommendationToDraft(item)}
+                      >
+                        加入行程
+                      </Button>
                     </div>
                   </div>
                 ))}
@@ -1834,6 +2008,98 @@ export function PlanDetail() {
             ) : null}
           </div>
         ) : null}
+
+        <div className={styles.customItineraryPanel}>
+          <div className={styles.customItineraryHeader}>
+            <div>
+              <div className={styles.blockTitle}>
+                <CompassOutlined />
+                <span>我的自定义行程</span>
+              </div>
+              <p>把多轮 Agent 推荐加入这里，再调整顺序形成最终路线。</p>
+            </div>
+            <span className={styles.statusPill}>{customItinerary?.status === 'finalized' ? '已确认' : '草稿'}</span>
+          </div>
+
+          {customItinerary?.stops.length ? (
+            <>
+              <div className={styles.customItinerarySummary}>
+                <strong>{customItinerary.summary}</strong>
+                <span>
+                  总时长 {customItinerary.total_duration_minutes} 分钟 · 移动约 {formatMeters(customItinerary.estimated_walking_meters)}
+                </span>
+              </div>
+              <div className={styles.customStopList}>
+                {customItinerary.stops.map((stop, index) => (
+                  <div key={stop.id} className={styles.customStopItem}>
+                    <i>{stop.sequence_index}</i>
+                    <div>
+                      <strong>{stop.poi.name}</strong>
+                      <span>
+                        {stop.poi.category || stop.poi.source} · 停留 {stop.duration_minutes} 分钟
+                        {stop.distance_from_previous_meters ? ` · 上站后移动 ${formatMeters(stop.distance_from_previous_meters)}` : ''}
+                      </span>
+                      {stop.poi.address ? <small>{stop.poi.address}</small> : null}
+                      <div className={styles.agentLinkRow}>
+                        {stop.external_links.map((link) => (
+                          <a key={`${stop.id}-${link.label}`} href={link.url} target="_blank" rel="noreferrer">
+                            {link.label}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                    <div className={styles.customStopActions}>
+                      <Button
+                        size="small"
+                        disabled={index === 0 || customItinerary.status === 'finalized'}
+                        loading={customItineraryActionId === stop.id && customItineraryLoading}
+                        onClick={() => handleMoveCustomStop(stop.id, -1)}
+                      >
+                        上移
+                      </Button>
+                      <Button
+                        size="small"
+                        disabled={index === customItinerary.stops.length - 1 || customItinerary.status === 'finalized'}
+                        loading={customItineraryActionId === stop.id && customItineraryLoading}
+                        onClick={() => handleMoveCustomStop(stop.id, 1)}
+                      >
+                        下移
+                      </Button>
+                      <Button
+                        size="small"
+                        danger
+                        disabled={customItinerary.status === 'finalized'}
+                        loading={customItineraryActionId === stop.id && customItineraryLoading}
+                        onClick={() => handleRemoveCustomStop(stop.id)}
+                      >
+                        删除
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className={styles.customItineraryActions}>
+                <Button
+                  disabled={customItinerary.status === 'finalized' || customItinerary.stops.length < 2}
+                  loading={customItineraryActionId === 'optimize'}
+                  onClick={handleOptimizeCustomItinerary}
+                >
+                  按距离优化顺序
+                </Button>
+                <Button
+                  type="primary"
+                  disabled={customItinerary.status === 'finalized'}
+                  loading={customItineraryActionId === 'finalize'}
+                  onClick={handleFinalizeCustomItinerary}
+                >
+                  确认自定义行程
+                </Button>
+              </div>
+            </>
+          ) : (
+            <div className={styles.emptyState}>先向 Agent 提问，再把候选地点加入自定义行程。</div>
+          )}
+        </div>
       </div>
     );
   }

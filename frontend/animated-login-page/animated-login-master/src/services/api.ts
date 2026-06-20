@@ -110,7 +110,7 @@ export type RecommendationStatus =
   | 'itineraries_generated'
   | 'clarifying'
   | 'finalized';
-export type RegionSource = 'weighted_center' | 'popular_seed' | 'hybrid';
+export type RegionSource = 'weighted_center' | 'popular_seed' | 'hybrid' | 'poi_cluster' | 'transit_grid';
 export type RegionVoteValue = 'up' | 'down' | 'neutral';
 export type ClarificationScope = 'region' | 'itinerary';
 export type ClarificationQuestionType = 'preference' | 'constraint' | 'routing' | 'weather';
@@ -147,6 +147,23 @@ export interface RegionVoteResponse {
   created?: string | null;
 }
 
+export interface RecommendationExternalLink {
+  label: string;
+  url: string;
+}
+
+export interface RepresentativePoi {
+  id: string;
+  name: string;
+  category: string;
+  address: string;
+  longitude?: number | null;
+  latitude?: number | null;
+  distance_meters?: number | null;
+  source: 'amap' | 'fallback';
+  external_links: RecommendationExternalLink[];
+}
+
 export interface RecommendationSessionResponse {
   id: string;
   source_type: 'plan' | 'generic';
@@ -176,18 +193,25 @@ export interface RecommendedRegionResponse {
   data_quality: 'live' | 'mixed' | 'estimated';
   weather?: Record<string, unknown> | null;
   votes: RegionVoteResponse[];
+  representative_pois: RepresentativePoi[];
+  poi_category_summary: Record<string, number>;
+  generation_method: string;
 }
 
 export interface PoiStop {
   id: string;
+  amap_id?: string | null;
   name: string;
   sequence_index: number;
   longitude: number;
   latitude: number;
   category: string;
+  address?: string | null;
   description?: string | null;
   duration_minutes?: number | null;
   indoor: boolean;
+  external_links: RecommendationExternalLink[];
+  distance_from_previous_meters?: number | null;
 }
 
 export interface RecommendedItineraryResponse {
@@ -200,6 +224,10 @@ export interface RecommendedItineraryResponse {
   scores: RecommendationScores;
   reasons: string[];
   data_quality: 'live' | 'mixed' | 'estimated';
+  route_type: string;
+  total_duration_minutes?: number | null;
+  estimated_walking_meters?: number | null;
+  preference_summary?: string | null;
 }
 
 export interface ClarificationAnswerResponse {
@@ -287,6 +315,30 @@ export interface TravelAgentResponse {
   recommendations: TravelAgentRecommendation[];
   trace: TravelAgentTraceStep[];
   fallback_used: boolean;
+}
+
+export interface CustomItineraryStop {
+  id: string;
+  poi: TravelAgentPoi;
+  sequence_index: number;
+  duration_minutes: number;
+  note?: string | null;
+  source_query?: string | null;
+  external_links: TravelAgentExternalLink[];
+  distance_from_previous_meters?: number | null;
+}
+
+export interface CustomItineraryDraftResponse {
+  id: string;
+  plan_id: string;
+  created_by: string;
+  status: 'draft' | 'finalized';
+  stops: CustomItineraryStop[];
+  total_duration_minutes: number;
+  estimated_walking_meters: number;
+  summary: string;
+  created?: string | null;
+  updated?: string | null;
 }
 
 export interface PlanLocationRecommendationRequest {
@@ -668,6 +720,85 @@ export async function askTravelAgent(
         ...getAuthHeaders(),
       },
       body: JSON.stringify({ message }),
+    },
+  );
+}
+
+export async function getCustomItinerary(planId: string): Promise<CustomItineraryDraftResponse> {
+  return request<CustomItineraryDraftResponse>(
+    `/plans/${encodeURIComponent(planId)}/custom-itinerary`,
+    { headers: getAuthHeaders() },
+  );
+}
+
+export async function addCustomItineraryStop(
+  planId: string,
+  recommendation: TravelAgentRecommendation,
+  sourceQuery?: string,
+): Promise<CustomItineraryDraftResponse> {
+  return request<CustomItineraryDraftResponse>(
+    `/plans/${encodeURIComponent(planId)}/custom-itinerary/stops`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+      },
+      body: JSON.stringify({
+        poi: recommendation.poi,
+        external_links: recommendation.external_links,
+        source_query: sourceQuery,
+      }),
+    },
+  );
+}
+
+export async function removeCustomItineraryStop(
+  planId: string,
+  stopId: string,
+): Promise<CustomItineraryDraftResponse> {
+  return request<CustomItineraryDraftResponse>(
+    `/plans/${encodeURIComponent(planId)}/custom-itinerary/stops/${encodeURIComponent(stopId)}`,
+    {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    },
+  );
+}
+
+export async function reorderCustomItinerary(
+  planId: string,
+  stopIds: string[],
+): Promise<CustomItineraryDraftResponse> {
+  return request<CustomItineraryDraftResponse>(
+    `/plans/${encodeURIComponent(planId)}/custom-itinerary:reorder`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+      },
+      body: JSON.stringify({ stop_ids: stopIds }),
+    },
+  );
+}
+
+export async function optimizeCustomItinerary(planId: string): Promise<CustomItineraryDraftResponse> {
+  return request<CustomItineraryDraftResponse>(
+    `/plans/${encodeURIComponent(planId)}/custom-itinerary:optimize`,
+    {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    },
+  );
+}
+
+export async function finalizeCustomItinerary(planId: string): Promise<CustomItineraryDraftResponse> {
+  return request<CustomItineraryDraftResponse>(
+    `/plans/${encodeURIComponent(planId)}/custom-itinerary:finalize`,
+    {
+      method: 'POST',
+      headers: getAuthHeaders(),
     },
   );
 }

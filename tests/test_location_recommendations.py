@@ -50,6 +50,21 @@ def test_generate_region_candidates_combines_member_center_and_popular_seeds():
     assert scores == sorted(scores, reverse=True)
 
 
+def test_dynamic_regions_include_representative_pois_and_generated_names(monkeypatch):
+    monkeypatch.delenv("AMAP_KEY", raising=False)
+    regions = generate_region_candidates(
+        city="广州",
+        participants=sample_participants(),
+        activity_type="dinner",
+        target_date="2026/05/15",
+    )
+
+    assert regions[0].representative_pois
+    assert regions[0].poi_category_summary
+    assert regions[0].generation_method in {"dynamic_poi_cluster", "fallback_seed_with_poi_check"}
+    assert "附近" in regions[0].name
+    assert regions[0].name not in {"天河商圈", "珠江新城", "北京路", "琶洲", "番禺万博"}
+
 
 def test_rainy_weather_boosts_indoor_region_score():
     regions = generate_region_candidates(
@@ -60,6 +75,33 @@ def test_rainy_weather_boosts_indoor_region_score():
     )
 
     assert max(region.scores.weather_fit_score for region in regions) >= 0.6
+
+
+def test_combo_itineraries_use_poi_stops_and_preference_reasons(monkeypatch):
+    monkeypatch.delenv("AMAP_KEY", raising=False)
+    region = generate_region_candidates(
+        city="广州",
+        participants=sample_participants(),
+        activity_type="dinner",
+        target_date="2026/05/15",
+    )[0]
+
+    itineraries = generate_itineraries(
+        region,
+        "dinner",
+        get_mock_weather("广州", "2026/05/15"),
+        answers=["两个大学生想吃粤菜，饭后能逛一逛，预算别太高"],
+    )
+
+    assert len(itineraries) >= 3
+    assert all(len(itinerary.poi_sequence) >= 2 for itinerary in itineraries)
+    assert all(itinerary.total_duration_minutes for itinerary in itineraries)
+    assert any("匹配学生/低预算偏好" in itinerary.reasons for itinerary in itineraries)
+    assert itineraries[0].poi_sequence[0].external_links
+    assert all(
+        len({stop.name for stop in itinerary.poi_sequence}) == len(itinerary.poi_sequence)
+        for itinerary in itineraries
+    )
 
 def test_clarification_service_accepts_valid_llm_json(monkeypatch):
     captured_payloads = []
@@ -365,8 +407,10 @@ def test_region_voting_selects_clear_winner_and_tie_needs_owner_confirmation(mon
             participants=sample_participants()[:2],
         )
     )
-    manager.vote_region("user_1", tie_bundle.session.id, first_region, "up")
-    tie_result = manager.vote_region("user_2", tie_bundle.session.id, second_region, "up")
+    tie_first_region = tie_bundle.regions[0].id
+    tie_second_region = tie_bundle.regions[1].id
+    manager.vote_region("user_1", tie_bundle.session.id, tie_first_region, "up")
+    tie_result = manager.vote_region("user_2", tie_bundle.session.id, tie_second_region, "up")
 
     assert tie_result.session.status == "needs_owner_confirmation"
     assert tie_result.session.selected_region_id is None

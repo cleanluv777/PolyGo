@@ -15,6 +15,7 @@ from .plan_routes import router as plan_router
 from .availability_routes import router as availability_router
 from .location_recommendation_routes import router as location_recommendation_router
 from .agent_routes import router as agent_router
+from .custom_itinerary_routes import router as custom_itinerary_router
 from .database import get_pb_client, close_pb_client
 from .logger import setup_logging
 
@@ -209,6 +210,7 @@ app.include_router(auth_router)
 app.include_router(availability_router)
 app.include_router(location_recommendation_router)
 app.include_router(agent_router)
+app.include_router(custom_itinerary_router)
 app.include_router(plan_router)
 
 

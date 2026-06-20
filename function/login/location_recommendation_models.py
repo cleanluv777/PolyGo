@@ -16,7 +16,7 @@ RecommendationStatus = Literal[
     "finalized",
 ]
 RecommendationSourceType = Literal["plan", "generic"]
-RegionSource = Literal["weighted_center", "popular_seed", "hybrid"]
+RegionSource = Literal["weighted_center", "popular_seed", "hybrid", "poi_cluster", "transit_grid"]
 DataQuality = Literal["live", "mixed", "estimated"]
 RegionVoteValue = Literal["up", "down", "neutral"]
 ClarificationScope = Literal["region", "itinerary"]
@@ -45,6 +45,23 @@ class RecommendationScores(BaseModel):
 class GeoPoint(BaseModel):
     longitude: float = Field(..., ge=-180, le=180)
     latitude: float = Field(..., ge=-90, le=90)
+
+
+class ExternalLink(BaseModel):
+    label: str
+    url: str
+
+
+class RepresentativePoi(BaseModel):
+    id: str
+    name: str
+    category: str = ""
+    address: str = ""
+    longitude: float | None = Field(default=None, ge=-180, le=180)
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    distance_meters: int | None = Field(default=None, ge=0)
+    source: Literal["amap", "fallback"] = "fallback"
+    external_links: list[ExternalLink] = Field(default_factory=list)
 
 
 class RegionVoteResponse(BaseModel):
@@ -102,6 +119,9 @@ class RecommendedRegionResponse(BaseModel):
     data_quality: DataQuality = "estimated"
     weather: dict[str, object] | None = None
     votes: list[RegionVoteResponse] = Field(default_factory=list)
+    representative_pois: list[RepresentativePoi] = Field(default_factory=list)
+    poi_category_summary: dict[str, int] = Field(default_factory=dict)
+    generation_method: str = "deterministic"
 
 
 class RegionVoteRequest(BaseModel):
@@ -116,14 +136,18 @@ class RegionSelectionRequest(BaseModel):
 
 class PoiStop(BaseModel):
     id: str
+    amap_id: str | None = None
     name: str
     sequence_index: int = Field(..., ge=1)
     longitude: float = Field(..., ge=-180, le=180)
     latitude: float = Field(..., ge=-90, le=90)
     category: str
+    address: str | None = None
     description: str | None = None
     duration_minutes: int | None = Field(default=None, ge=0)
     indoor: bool = False
+    external_links: list[ExternalLink] = Field(default_factory=list)
+    distance_from_previous_meters: int | None = Field(default=None, ge=0)
 
 
 class RecommendedItineraryResponse(BaseModel):
@@ -136,6 +160,10 @@ class RecommendedItineraryResponse(BaseModel):
     scores: RecommendationScores
     reasons: list[str] = Field(default_factory=list)
     data_quality: DataQuality = "estimated"
+    route_type: str = "meal_plus_leisure"
+    total_duration_minutes: int | None = Field(default=None, ge=0)
+    estimated_walking_meters: int | None = Field(default=None, ge=0)
+    preference_summary: str | None = None
 
 
 class ClarificationQuestionResponse(BaseModel):
